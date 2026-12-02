@@ -1,6 +1,6 @@
 # clawhunt-2919-launch-readiness
 
-会员空间平台（虚构项目）**生产上线前业务就绪检查表**交付物：36 项检查表（6 组）、上线当天对外沟通时间表、虚构数据填写示例，以及用真实运行生成的 PDF 与机检日志。
+会员空间平台（虚构项目）**生产上线前业务就绪检查表**交付物：37 项检查表（6 组）、上线当天对外沟通时间表、虚构数据填写示例，以及用真实运行生成的 PDF 与机检日志。
 
 本仓库对应工单「【S4-GO-010】会员空间平台 · 生产上线前业务就绪检查表：数据、权限、内容与通知」。技术检查表（容量、压测、监控、灾备）不在本仓库范围，两份表分开签署。
 
@@ -8,11 +8,11 @@
 
 | 交付物 | 文件 | 说明 |
 | --- | --- | --- |
-| 业务就绪检查表（Markdown） | `docs/business-readiness-checklist.md` | 36 项，6 组，每项含负责角色、判定方式、证据要求、签字栏 |
+| 业务就绪检查表（Markdown） | `docs/business-readiness-checklist.md` | 37 项，6 组（数据 7 项、其余 5 组各 6 项），每项含负责角色、判定方式、证据要求、签字栏 |
 | 业务就绪检查表（PDF） | `docs/business-readiness-checklist.pdf` | 由 Markdown 渲染，横向 A4 |
 | 上线当天对外沟通时间表（Markdown） | `docs/launch-communications-timeline.md` | 6 类消息，含相对时间与负责角色 |
 | 上线当天对外沟通时间表（PDF） | `docs/launch-communications-timeline.pdf` | 同上 |
-| 虚构数据填写示例（Markdown） | `examples/filled-sample.md` | 按真实填法把 36 项与时间表填一遍，主体与数字全部虚构 |
+| 虚构数据填写示例（Markdown） | `examples/filled-sample.md` | 按真实填法把 37 项与时间表填一遍，主体与数字全部虚构 |
 | 虚构数据填写示例（PDF） | `examples/filled-sample.pdf` | 便于对照打印 |
 | 机检脚本 | `tools/check_docs.py` | 断言项数、分组、抽检格式、AI 三项、时间表、签字栏只含角色 |
 | PDF 生成脚本 | `tools/make_pdf.py` | Markdown 转 PDF，中文用系统字体，校验页数与字节数 |
@@ -69,7 +69,7 @@ python tools/check_docs.py
 末行 `RESULT=PASS`，退出码 0。中间会打印检查项总数与分组计数：
 
 ```
-items=36 groups={'数据': 6, '权限': 6, '内容': 6, '通知': 6, '支持': 6, 'AI 工具': 6}
+items=37 groups={'数据': 7, '权限': 6, '内容': 6, '通知': 6, '支持': 6, 'AI 工具': 6}
 sampling_template_cols=12 sampling_example_rows=4
 ai_keywords={'复核队列': 1, '不直接对外发送': 1, '不计算金额': 1}
 name_like_tokens=0
@@ -84,9 +84,9 @@ python tools/make_pdf.py
 末行 `RESULT=PASS`，退出码 0；每份文档打印页数与字节数：
 
 ```
-[pdf] source=docs/business-readiness-checklist.md -> docs/business-readiness-checklist.pdf pages=6 bytes=367016 tables=13
+[pdf] source=docs/business-readiness-checklist.md -> docs/business-readiness-checklist.pdf pages=6 bytes=367143 tables=13
 [pdf] source=docs/launch-communications-timeline.md -> docs/launch-communications-timeline.pdf pages=2 bytes=234014 tables=4
-[pdf] source=examples/filled-sample.md -> examples/filled-sample.pdf pages=5 bytes=323600 tables=17
+[pdf] source=examples/filled-sample.md -> examples/filled-sample.pdf pages=5 bytes=323599 tables=17
 [pdf] files=3 pages_total=13
 RESULT=PASS
 ```
@@ -108,7 +108,7 @@ python tools/run_checks.py
 
 ## 6 设计说明
 
-- **为什么 36 项**：需求要求不少于 30 项、6 组；每组 6 项可以把「准备、核对、签字、兜底」四类动作铺开，既不注水也不漏项。组名为需求原文的六组：数据、权限、内容、通知、支持、AI 工具。
+- **为什么 37 项**：需求要求不少于 30 项、6 组；数据组因为是唯一有「四类各抽检 20 条」硬指标的组，拆到 7 项（主档核对 + 四类抽检各一项 + 字典 + 备份），其余 5 组各 6 项，把「准备、核对、签字、兜底」四类动作铺开，既不注水也不漏项。组名为需求原文的六组：数据、权限、内容、通知、支持、AI 工具。
 - **为什么每项都写成可判定句**：检查项采用「动词 + 对象 + 阈值或状态」的写法（例如「缺失 0 条、重复 0 条，字段一致率 100%」），避免「确认无误」这类无法复核的表述。
 - **为什么抽检要记随机种子**：抽样可复现是抽检结论可信的前提，种子与时间写进记录表，任何人可重跑。
 - **为什么签字栏只写角色**：交付物不得出现个人信息，签字以角色追责，姓名在客户内部台账里对应。
