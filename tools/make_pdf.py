@@ -6,6 +6,7 @@
 输出：与源文件同目录的 .pdf，并打印每份文件的页数与字节数；末行 RESULT=PASS。
 """
 
+import os
 import pathlib
 import sys
 
@@ -20,7 +21,16 @@ from reportlab.platypus import (KeepTogether, Paragraph, SimpleDocTemplate, Spac
                                 Table, TableStyle)
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-FONT_DIR = pathlib.Path('C:/Windows/Fonts')
+# 字体解析顺序：环境变量 CJK_FONT_PATH > 常见中文字体（Windows / macOS / Linux 发行版路径）。
+# 仓库里已提交三份 PDF 成品，读交付物不需要重新生成；只有在需要重出 PDF 时才依赖本机存在一款中文字体。
+CJK_FONT_CANDIDATES = [
+    pathlib.Path('/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc'),
+    pathlib.Path('/usr/share/fonts/truetype/noto/NotoSansCJK-Regular.ttc'),
+    pathlib.Path('/usr/share/fonts/opentype/noto/NotoSansCJKsc-Regular.otf'),
+    pathlib.Path('/System/Library/Fonts/PingFang.ttc'),
+    pathlib.Path('C:/Windows/Fonts/msyh.ttc'),
+    pathlib.Path('C:/Windows/Fonts/simsun.ttc'),
+]
 
 SOURCES = [
     ('docs/business-readiness-checklist.md', 'docs/business-readiness-checklist.pdf'),
@@ -33,11 +43,20 @@ MARGIN = 14 * mm
 AVAIL = PAGE[0] - 2 * MARGIN
 
 
+def resolve_cjk_font():
+    override = os.environ.get('CJK_FONT_PATH')
+    if override:
+        return pathlib.Path(override)
+    for candidate in CJK_FONT_CANDIDATES:
+        if candidate.exists():
+            return candidate
+    listed = '\n  '.join(str(p) for p in CJK_FONT_CANDIDATES)
+    raise SystemExit('缺少中文字体。请安装任意一款中文 TrueType/OpenType 字体，或用 CJK_FONT_PATH 指向字体文件。已尝试：\n  ' + listed)
+
+
 def register_fonts():
-    reg = FONT_DIR / 'msyh.ttc'
-    bold = FONT_DIR / 'msyhbd.ttc'
-    if not reg.exists():
-        raise SystemExit('缺少字体文件: %s' % reg)
+    reg = resolve_cjk_font()
+    bold = pathlib.Path(os.environ.get('CJK_FONT_BOLD_PATH') or (str(reg.parent / 'msyhbd.ttc') if reg.name.lower().startswith('msyh') else str(reg)))
     pdfmetrics.registerFont(TTFont('CJK', str(reg), subfontIndex=0))
     if bold.exists():
         pdfmetrics.registerFont(TTFont('CJKBold', str(bold), subfontIndex=0))
